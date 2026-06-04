@@ -26,6 +26,7 @@ export default function App() {
   
   // Modals
   const [showAboutModal, setShowAboutModal] = useState<boolean>(false);
+  const [selectedApp, setSelectedApp] = useState<AppItem | null>(null);
 
   // Copy value helper
   const triggerCopy = (text: string, id: string) => {
@@ -145,8 +146,8 @@ export default function App() {
                     {/* Applications Matrix Header */}
                     <div className="border-b border-brand-dark/10 pb-3 mb-8 flex justify-between items-end">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] uppercase tracking-[0.25em] text-brand-dark font-bold">First Batch Releases</span>
-                        <span className="text-[9px] bg-brand-dark/5 text-brand-teal px-1.5 rounded-sm font-sans font-bold">4 ITEMS</span>
+                        <span className="text-[10px] uppercase tracking-[0.25em] text-brand-dark font-bold">Live Releases</span>
+                        <span className="text-[9px] bg-brand-dark/5 text-brand-teal px-1.5 rounded-sm font-sans font-bold">{APPS_DATA.length} ITEMS</span>
                       </div>
                       <span className="text-[10px] font-mono text-brand-teal/50 hidden xs:inline">
                         Updated 2026 UTC
@@ -155,36 +156,30 @@ export default function App() {
 
                     {/* App Grid Matrix (3-2-1 columns layout) */}
                     <div id="applications-grid-matrix" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-                      {APPS_DATA.map((app) => {
-                        const isLive = app.status === "LIVE";
-                        return (
+                      {APPS_DATA.map((app) => (
                           <motion.div
                             key={app.id}
-                            whileHover={isLive ? { y: -3 } : undefined}
+                            whileHover={{ y: -3 }}
                             transition={{ duration: 0.35, ease: "easeOut" }}
-                            className={`group relative flex flex-col justify-between p-6 md:p-8 min-h-[300px] transition-all duration-300 border ${
-                              isLive
-                                ? "border-brand-dark/10 hover:border-brand-dark/50 bg-transparent"
-                                : "border-brand-dark/10 opacity-40 border-dashed bg-transparent"
-                            }`}
+                            className="group relative flex flex-col justify-between p-6 md:p-8 min-h-[300px] transition-all duration-300 border border-brand-dark/10 hover:border-brand-dark/50 bg-transparent"
                           >
                             <div>
                               {/* Card Grid Header Row */}
-                              <div className="flex justify-between items-start mb-6">
+                              <div className="flex justify-between items-start mb-6 gap-2">
                                 <span className="text-[10px] uppercase tracking-[0.15em] text-brand-teal font-semibold font-sans">
                                   {app.category}
                                 </span>
 
-                                {/* Dynamic Badge */}
-                                <span
-                                  className={`text-[9px] uppercase tracking-[0.15em] font-bold px-2.5 py-1 rounded-sm font-sans border ${
-                                    isLive
-                                      ? "bg-transparent text-brand-teal border-brand-teal/30"
-                                      : "bg-transparent text-brand-teal/40 border-brand-teal/15"
-                                  }`}
-                                >
-                                  {app.status === "LIVE" ? "LIVE" : "SOON"}
-                                </span>
+                                <div className="flex flex-col items-end gap-1">
+                                  {app.caseStudy && (
+                                    <span className="text-[9px] uppercase tracking-[0.15em] font-bold px-2.5 py-1 rounded-sm font-sans border bg-transparent text-brand-dark border-brand-dark/20">
+                                      Case Study
+                                    </span>
+                                  )}
+                                  <span className="text-[9px] uppercase tracking-[0.15em] font-bold px-2.5 py-1 rounded-sm font-sans border bg-transparent text-brand-teal border-brand-teal/30">
+                                    {app.demoLabel ?? "LIVE DEMO"}
+                                  </span>
+                                </div>
                               </div>
 
                               {/* App Name */}
@@ -214,8 +209,7 @@ export default function App() {
                                 </div>
                               )}
 
-                              {/* Launch Button Trigger */}
-                              {isLive ? (
+                              <div className="flex flex-wrap items-center gap-2">
                                 <a
                                   href={app.url}
                                   target="_blank"
@@ -223,21 +217,22 @@ export default function App() {
                                   rel="noopener noreferrer"
                                   className="py-2.5 px-6 bg-brand-dark text-white hover:bg-brand-teal transition-all duration-300 font-sans text-[11px] uppercase tracking-[0.15em] font-semibold flex items-center justify-center gap-1.5 cursor-pointer rounded-full max-w-fit"
                                 >
-                                  <span>Launch App</span>
+                                  <span>View Live Demo</span>
                                   <ExternalLink className="w-3 h-3" />
                                 </a>
-                              ) : (
-                                <button
-                                  disabled
-                                  className="py-2.5 px-6 bg-brand-lavender/40 text-brand-teal/40 font-sans text-[11px] uppercase tracking-[0.15em] font-semibold flex items-center justify-center gap-1.5 rounded-full cursor-not-allowed max-w-fit"
-                                >
-                                  <span>Locked</span>
-                                </button>
-                              )}
+                                {app.details && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedApp(app)}
+                                    className="py-2.5 px-5 border border-brand-dark/15 hover:border-brand-dark/40 text-brand-dark font-sans text-[11px] uppercase tracking-[0.15em] font-semibold rounded-full cursor-pointer transition-colors"
+                                  >
+                                    Overview
+                                  </button>
+                                )}
+                              </div>
                             </div>
                           </motion.div>
-                        );
-                      })}
+                      ))}
                     </div>
 
                     {/* Sandboxed notice strip */}
@@ -363,12 +358,12 @@ export default function App() {
                               )}
                               {idx === 2 && (
                                 <h3 className="font-serif text-lg font-bold text-brand-dark">
-                                  TaraRide Portal Tracker
+                                  VigilKeep Renewal Companion
                                 </h3>
                               )}
                               {idx === 3 && (
                                 <span className="text-xs uppercase tracking-[0.22em] text-[#0D0D0B] font-medium font-sans">
-                                  MANDALUYONG, PHILIPPINES — LAND TRANSPORTATION
+                                  MANDALUYONG, PHILIPPINES — PERSONAL RENEWAL
                                 </span>
                               )}
                               {idx === 4 && (
@@ -587,6 +582,80 @@ export default function App() {
                   </span>
                   <span>IP/LAT: 14.5794° N, 121.0359° E</span>
                 </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {selectedApp?.details && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.6 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedApp(null)}
+              className="absolute inset-0 bg-brand-dark"
+            />
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 15 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 15 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="bg-[#FCFAF6] border border-brand-dark/20 w-full max-w-2xl p-6 md:p-8 relative z-10 shadow-2xl overflow-y-auto max-h-[90vh]"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedApp(null)}
+                className="absolute right-4 top-4 text-brand-teal/60 hover:text-brand-dark transition-colors p-1"
+                title="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="space-y-5 pr-6">
+                <div>
+                  <span className="text-[9px] font-mono tracking-widest text-brand-teal uppercase font-bold block mb-1">
+                    {selectedApp.category}
+                  </span>
+                  <h2 className="font-serif text-3xl font-medium text-brand-dark">{selectedApp.name}</h2>
+                  <p className="text-xs text-brand-teal/90 mt-2 leading-relaxed">{selectedApp.description}</p>
+                </div>
+
+                <section>
+                  <h3 className="text-[10px] uppercase tracking-[0.2em] font-bold text-brand-dark mb-2">Primary Outcome</h3>
+                  <p className="text-xs text-brand-teal/95 leading-relaxed">{selectedApp.details.primaryOutcome}</p>
+                </section>
+
+                {(
+                  [
+                    ["The Problem", selectedApp.details.problem],
+                    ["The Solution", selectedApp.details.solution],
+                    ["Key Features", selectedApp.details.keyFeatures],
+                    ["Feasibility", selectedApp.details.feasibility],
+                    ...(selectedApp.details.nextSteps
+                      ? [["Next Steps", selectedApp.details.nextSteps] as const]
+                      : []),
+                  ] as const
+                ).map(([title, items]) => (
+                  <section key={title}>
+                    <h3 className="text-[10px] uppercase tracking-[0.2em] font-bold text-brand-dark mb-2">{title}</h3>
+                    <ul className="text-xs text-brand-teal/90 space-y-1.5 list-disc pl-4 leading-relaxed">
+                      {items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+
+                <a
+                  href={selectedApp.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex py-2.5 px-6 bg-brand-dark text-white hover:bg-brand-teal transition-colors font-sans text-[11px] uppercase tracking-[0.15em] font-semibold items-center gap-1.5 rounded-full"
+                >
+                  View Live Demo
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
             </motion.div>
           </div>
