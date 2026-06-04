@@ -1,0 +1,6 @@
+{
+  "name": "Casin Works — Apps For Everyone",
+  "description": "A luxury editorial personal launchpad showcasing free web tools built for the Philippine context by C.J. Casin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
